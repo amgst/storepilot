@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 33% 99%;
+    --foreground: 226 45% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 226 45% 11%;
+    --primary: 229 88% 59%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 225 40% 96%;
+    --secondary-foreground: 226 45% 15%;
+    --muted: 225 33% 96%;
+    --muted-foreground: 225 14% 44%;
+    --accent: 225 60% 96%;
+    --accent-foreground: 229 70% 40%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 225 25% 90%;
+    --input: 225 25% 88%;
+    --ring: 229 88% 59%;
+    --radius: 0.85rem;
+  }
+
+  * { @apply border-border; }
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3, h4 { @apply tracking-tight; letter-spacing: -0.025em; }
+  ::selection { @apply bg-brand-200 text-brand-900; }
+}
+
+@layer utilities {
+  .text-gradient {
+    background: linear-gradient(100deg, #2742e0 0%, #5a84fb 45%, #14c99a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, hsl(var(--border) / 0.7) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.7) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+  .glass { @apply bg-white/70 backdrop-blur-xl; }
+  .card-hover { @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-500/10; }
+  .delay-1 { animation-delay: 80ms; }
+  .delay-2 { animation-delay: 160ms; }
+  .delay-3 { animation-delay: 240ms; }
+  .delay-4 { animation-delay: 320ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
