@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { z } from "zod";
-import { env, features } from "../env";
-import { rateLimit } from "../security";
-import { requireUser } from "./auth";
+import { env, features } from "../env.js";
+import { rateLimit } from "../security.js";
+import { requireUser } from "./auth.js";
 
 const bodySchema = z.object({
   niche: z.string().trim().min(2).max(120),

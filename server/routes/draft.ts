@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
-import { db } from "../db";
-import { requireUser } from "./auth";
+import { db } from "../db.js";
+import { requireUser } from "./auth.js";
 
 /** Shape mirrors StoreDraft in the web app; unknown keys are dropped. */
 export const draftSchema = z.object({

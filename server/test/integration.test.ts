@@ -19,6 +19,7 @@ Object.assign(process.env, {
   SHOPIFY_API_SECRET: SECRET,
   STRIPE_SECRET_KEY: "sk_test_dummy",
   STRIPE_WEBHOOK_SECRET: WHSEC,
+  REQUIRE_PAYMENT_FOR_PUBLISH: "true",
   ANTHROPIC_API_KEY: "",
 });
 

@@ -2,9 +2,9 @@ import crypto from "node:crypto";
 import { Router, type NextFunction, type Request, type Response } from "express";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { db } from "../db";
-import { isProd } from "../env";
-import { randomToken, rateLimit, sha256 } from "../security";
+import { db } from "../db.js";
+import { isProd } from "../env.js";
+import { randomToken, rateLimit, sha256 } from "../security.js";
 
 export type AuthedUser = { id: string; email: string; name: string; created_at: string };
 declare module "express-serve-static-core" {

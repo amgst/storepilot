@@ -10,5 +10,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["server", "src/data/products.ts"]
+  "include": ["server", "api", "src/data/products.ts"]
 }

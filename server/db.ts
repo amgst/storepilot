@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { env } from "./env";
+import { env } from "./env.js";
 
 type Row = Record<string, unknown>;
 export type Db = { query<T = Row>(sql: string, params?: unknown[]): Promise<T[]> };
@@ -62,9 +62,14 @@ async function createDb(): Promise<Db> {
       connectionString: env.DATABASE_URL,
       // Hosted Postgres (Supabase etc.) requires TLS.
       ssl: /localhost|127\.0\.0\.1/.test(env.DATABASE_URL) ? undefined : { rejectUnauthorized: false },
-      max: 10,
+      // Vercel runs many short-lived copies of the server, so keep each one's pool small.
+      max: process.env.VERCEL ? 3 : 10,
     });
     return { query: async (sql, params = []) => (await pool.query(sql, params)).rows };
+  }
+  // Vercel's disk is read-only and wiped between requests: an embedded database would lose everything.
+  if (process.env.VERCEL) {
+    throw new Error("DATABASE_URL is required on Vercel. Add a hosted Postgres (Neon or Supabase) in the Vercel project's Environment Variables.");
   }
   // Zero-setup local database: embedded Postgres (PGlite) stored on disk.
   const { PGlite } = await import("@electric-sql/pglite");

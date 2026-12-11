@@ -1,13 +1,13 @@
 import crypto from "node:crypto";
 import { Router, raw } from "express";
 import { z } from "zod";
-import { db } from "../db";
-import { env, features } from "../env";
-import { decrypt, encrypt, randomToken, rateLimit, safeEqual } from "../security";
-import { requireUser } from "./auth";
-import { getDraft } from "./draft";
-import { hasPaid } from "./billing";
-import { EXAMPLE_PRODUCTS } from "../../src/data/products";
+import { db } from "../db.js";
+import { env, features } from "../env.js";
+import { decrypt, encrypt, randomToken, rateLimit, safeEqual } from "../security.js";
+import { requireUser } from "./auth.js";
+import { getDraft } from "./draft.js";
+import { hasPaid } from "./billing.js";
+import { EXAMPLE_PRODUCTS } from "../../src/data/products.js";
 
 const SHOP_RE = /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/;
 const STATE_TTL_MIN = 10;

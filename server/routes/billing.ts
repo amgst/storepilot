@@ -1,8 +1,8 @@
 import { Router, raw } from "express";
 import Stripe from "stripe";
-import { db } from "../db";
-import { env, features } from "../env";
-import { requireUser } from "./auth";
+import { db } from "../db.js";
+import { env, features } from "../env.js";
+import { requireUser } from "./auth.js";
 
 const SETUP_AMOUNT_CENTS = 100; // $1.00 StorePilot setup fee — Shopify & third-party costs are separate.
 

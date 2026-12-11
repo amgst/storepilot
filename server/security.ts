@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
-import { appOrigin, env } from "./env";
+import { appOrigin, env } from "./env.js";
 
 export const randomToken = (bytes = 32) => crypto.randomBytes(bytes).toString("base64url");
 export const sha256 = (s: string) => crypto.createHash("sha256").update(s).digest("hex");

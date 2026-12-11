@@ -4,3 +4,4 @@ dist-single
 .data
 .env
 *.log
+.vercel

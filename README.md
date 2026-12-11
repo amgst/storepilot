@@ -83,3 +83,8 @@ Example products are planning placeholders, not supplier listings. The $1 fee co
 
 Any Node 20+ host (Render, Railway, Fly.io, a VPS): `npm ci && npm run build && npm start`, with the env vars set and `APP_URL` set to the public URL.
 Use Supabase or another hosted Postgres for `DATABASE_URL`. Don't rely on PGlite on hosts with ephemeral disks.
+
+### Vercel
+Import the Git repo in Vercel; `vercel.json` sets the build and sends `/api/*` to the Express app (`api/index.ts`).
+In the project's Environment Variables set `DATABASE_URL` (Neon or Supabase pooler URL; required), `APP_URL` (your Vercel address, e.g. `https://storepilot.vercel.app`, no trailing slash), and the integration keys you use.
+Form submissions are only accepted from `APP_URL`, so use that address (not a preview URL) to sign up and log in.

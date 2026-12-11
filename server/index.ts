@@ -2,14 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 import express, { type NextFunction, type Request, type Response } from "express";
 import cookieParser from "cookie-parser";
-import { env, features, isProd } from "./env";
-import "./db";
-import { sameOrigin } from "./security";
-import { authRouter, loadUser } from "./routes/auth";
-import { draftRouter } from "./routes/draft";
-import { billingRouter, stripeWebhook } from "./routes/billing";
-import { shopifyRouter, shopifyWebhooks } from "./routes/shopify";
-import { aiRouter } from "./routes/ai";
+import { env, features, isProd } from "./env.js";
+import "./db.js";
+import { sameOrigin } from "./security.js";
+import { authRouter, loadUser } from "./routes/auth.js";
+import { draftRouter } from "./routes/draft.js";
+import { billingRouter, stripeWebhook } from "./routes/billing.js";
+import { shopifyRouter, shopifyWebhooks } from "./routes/shopify.js";
+import { aiRouter } from "./routes/ai.js";
 
 export const app = express();
 app.set("trust proxy", 1);
@@ -51,7 +51,8 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: "Something went wrong. Please try again." });
 });
 
-if (process.env.NODE_ENV !== "test") {
+// On Vercel the app is exported from api/index.ts and Vercel handles requests, so don't listen.
+if (process.env.NODE_ENV !== "test" && !process.env.VERCEL) {
   app.listen(env.PORT, () => {
     console.log(`StorePilot API on http://localhost:${env.PORT}`);
     console.log(`Integrations → AI: ${features.ai}, Shopify: ${features.shopify}, Payments: ${features.payments}`);
