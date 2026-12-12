@@ -14,7 +14,7 @@ type AuthCtx = {
 };
 
 const Ctx = createContext<AuthCtx | null>(null);
-const NO_CONFIG: IntegrationConfig = { ai: false, shopify: false, payments: false };
+const NO_CONFIG: IntegrationConfig = { ai: false, shopify: false, shopifySignupUrl: "https://www.shopify.com/free-trial" };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -29,15 +29,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  // Re-read the server config after signing in, so a page opened while the server was down doesn't keep stale "Not connected" states.
+  const refreshConfig = useCallback(() => api<IntegrationConfig>("/config").then(setConfig).catch(() => undefined), []);
+
   const register = useCallback(async (name: string, email: string, password: string) => {
     const { user } = await api<{ user: User }>("/auth/register", { body: { name, email, password } });
     setUser(user);
-  }, []);
+    refreshConfig();
+  }, [refreshConfig]);
 
   const login = useCallback(async (email: string, password: string) => {
     const { user } = await api<{ user: User }>("/auth/login", { body: { email, password } });
     setUser(user);
-  }, []);
+    refreshConfig();
+  }, [refreshConfig]);
 
   const logout = useCallback(async () => {
     await api("/auth/logout", { body: {} }).catch(() => undefined);

@@ -1,20 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
-  ArrowLeft, ArrowRight, Check, CreditCard, Loader2, Package, Palette as PaletteIcon, RefreshCw, Rocket, Sparkles, Target, Wand2, Lightbulb,
+  ArrowLeft, ArrowRight, Check, Loader2, Package, Palette as PaletteIcon, RefreshCw, Rocket, Sparkles, Target, Wand2, Lightbulb,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { IntegrationPill, Notice, FEE_DISCLAIMER } from "@/components/shared";
+import { IntegrationPill, Notice, PRICING_NOTE, ShopifySignupLink } from "@/components/shared";
 import { StorefrontPreview } from "@/components/StorefrontPreview";
 import { MIN_PRODUCTS, useStoreDraft, type StoreDraft } from "@/context/store-draft";
 import { useConfig } from "@/context/auth";
 import { EXAMPLE_PRODUCTS, NICHES, PALETTES, STYLES } from "@/data/catalog";
 import { generateBrandNamesWithAI, templateBrandNames } from "@/services/brand";
-import { startSetupCheckout } from "@/services/checkout";
 import { cn } from "@/lib/utils";
 
 const STEPS = [
@@ -267,17 +266,8 @@ function ProductsStep({ draft, update }: StepProps) {
 
 /* ---------- Step 5: Review ---------- */
 function ReviewStep({ draft }: StepProps) {
-  const { status, refreshStatus } = useStoreDraft();
-  const [params] = useSearchParams();
-  const checkout = params.get("checkout");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const payOn = useConfig().payments;
-
-  // Returning from Stripe: re-check payment (the server also confirms with Stripe directly).
-  useEffect(() => {
-    if (checkout === "success") refreshStatus();
-  }, [checkout, refreshStatus]);
+  const { status } = useStoreDraft();
+  const connected = Boolean(status.shopify?.connected);
   const niche = NICHES.find((n) => n.id === draft.nicheId)?.name ?? draft.customNiche;
   const rows = [
     { label: "Niche", value: niche || "—", step: 0 },
@@ -287,17 +277,6 @@ function ReviewStep({ draft }: StepProps) {
     { label: "Visual style", value: STYLES.find((s) => s.id === draft.styleId)?.name ?? "—", step: 2 },
     { label: "Products", value: `${draft.productIds.length} shortlisted`, step: 3 },
   ];
-
-  async function pay() {
-    setError("");
-    setLoading(true);
-    try {
-      await startSetupCheckout();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Checkout failed.");
-      setLoading(false);
-    }
-  }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
@@ -322,36 +301,42 @@ function ReviewStep({ draft }: StepProps) {
       <div className="space-y-6">
         <Card className="overflow-hidden">
           <div className="bg-[linear-gradient(120deg,#1e2c70,#2742e0_55%,#0f8f72)] p-6 text-white">
-            <Badge className="border-white/20 bg-white/15 text-white">Introductory offer</Badge>
-            <p className="mt-3 text-sm text-white/75">StorePilot AI setup fee</p>
-            <p className="text-4xl font-extrabold">$1.00 <span className="text-base font-medium text-white/70">one-time</span></p>
+            <Badge className="border-white/20 bg-white/15 text-white">Free</Badge>
+            <p className="mt-3 text-sm text-white/75">StorePilot AI setup</p>
+            <p className="text-4xl font-extrabold">$0 <span className="text-base font-medium text-white/70">no fees, ever</span></p>
           </div>
           <CardContent className="space-y-4 p-6">
-            <p className="text-xs leading-relaxed text-muted-foreground">{FEE_DISCLAIMER}</p>
-            {status.paid ? (
+            {connected ? (
               <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-semibold text-emerald-700">
-                <Check className="h-4 w-4" /> Setup fee paid — thank you!
+                <Check className="h-4 w-4" /> Connected to {status.shopify?.shop}
               </div>
             ) : (
               <>
-                <Button className="w-full" size="lg" variant="gradient" onClick={pay} disabled={!payOn || loading}>
-                  {loading ? <Loader2 className="animate-spin" /> : <CreditCard />} Pay $1 setup fee
+                <div>
+                  <p className="font-bold">Next: get your Shopify store</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Your store runs on your own Shopify plan, bought directly from Shopify. Start a Shopify trial, then come back and connect it.
+                  </p>
+                </div>
+                <Button asChild className="w-full" size="lg" variant="gradient">
+                  <ShopifySignupLink>Create your Shopify store</ShopifySignupLink>
                 </Button>
-                {checkout === "success" && <Notice>Payment received by Stripe — confirming… refresh in a few seconds if this doesn’t update.</Notice>}
-                {checkout === "cancelled" && <Notice tone="warn">Checkout was cancelled. You haven’t been charged.</Notice>}
-                <IntegrationPill k="payments" />
-                {!payOn && <Notice tone="warn">Payments aren’t connected, so no charge can be made yet. Add Stripe keys on the server to enable checkout.</Notice>}
+                <Button asChild className="w-full" variant="outline">
+                  <Link to="/app/shopify">I already have a store <ArrowRight /></Link>
+                </Button>
               </>
             )}
-            {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
+            <p className="text-xs leading-relaxed text-muted-foreground">{PRICING_NOTE}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-start gap-4 p-6">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600"><Lightbulb className="h-5 w-5" /></span>
             <div>
-              <p className="font-bold">Next: connect Shopify</p>
-              <p className="mt-1 text-sm text-muted-foreground">Your theme and products can only be published after you connect your Shopify store.</p>
+              <p className="font-bold">{connected ? "Next: add your products" : "Then: connect Shopify"}</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {connected ? "Send your shortlisted products to Shopify as drafts." : "Your theme and products can only be published after you connect your Shopify store."}
+              </p>
               <Button asChild variant="outline" className="mt-4"><Link to="/app/shopify">Go to Shopify connection <ArrowRight /></Link></Button>
             </div>
           </CardContent>

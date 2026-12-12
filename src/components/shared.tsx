@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { CircleDashed, CheckCircle2, Info } from "lucide-react";
+import { CircleDashed, CheckCircle2, ExternalLink, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { INTEGRATION_LABELS, type IntegrationKey } from "@/services/integrations";
 import { useConfig } from "@/context/auth";
@@ -50,5 +50,16 @@ export function Notice({ children, className, tone = "info" }: { children: React
   );
 }
 
-export const FEE_DISCLAIMER =
-  "The $1 fee covers StorePilot AI setup only. Your Shopify subscription, apps, themes, domains, payment processing and supplier costs are billed separately by those providers.";
+export const PRICING_NOTE =
+  "StorePilot AI is free. You buy your Shopify plan directly from Shopify, and apps, themes, domains, payment processing and supplier costs are billed by those providers. StorePilot never charges you.";
+
+/** Opens Shopify's own signup (our Partner referral link) in a new tab. */
+export function ShopifySignupLink({ children, className }: { children: React.ReactNode; className?: string }) {
+  const url = useConfig().shopifySignupUrl;
+  return (
+    <a href={url} target="_blank" rel="noopener sponsored" className={cn("inline-flex items-center gap-1", className)}>
+      {children}
+      <ExternalLink className="h-3.5 w-3.5" />
+    </a>
+  );
+}

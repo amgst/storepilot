@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { IntegrationPill, Notice, FEE_DISCLAIMER } from "@/components/shared";
+import { IntegrationPill, Notice, PRICING_NOTE, ShopifySignupLink } from "@/components/shared";
 import { useConfig } from "@/context/auth";
 import { useStoreDraft } from "@/context/store-draft";
 import { EXAMPLE_PRODUCTS } from "@/data/catalog";
@@ -127,7 +127,6 @@ export default function ShopifyPage() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-sm font-semibold">Products to add ({selected.length})</p>
-                    {!status.paid && <Badge variant="warning">$1 setup fee required</Badge>}
                   </div>
                   {selected.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
@@ -145,15 +144,10 @@ export default function ShopifyPage() {
                       ))}
                     </ul>
                   )}
-                  <Button variant="gradient" size="lg" className="w-full" onClick={onPublish} disabled={busy !== "" || remaining.length === 0 || !status.paid}>
+                  <Button variant="gradient" size="lg" className="w-full" onClick={onPublish} disabled={busy !== "" || remaining.length === 0}>
                     {busy === "publish" ? <Loader2 className="animate-spin" /> : <PackagePlus />}
                     {remaining.length ? `Add ${remaining.length} product${remaining.length > 1 ? "s" : ""} to Shopify as drafts` : "All products added"}
                   </Button>
-                  {!status.paid && (
-                    <p className="text-xs text-muted-foreground">
-                      Complete the $1 setup payment in the <Link to="/app/wizard?step=4" className="font-semibold text-primary hover:underline">review step</Link> to add products.
-                    </p>
-                  )}
                   <p className="text-xs text-muted-foreground">
                     Products are created as <strong>drafts</strong> with your suggested prices. Add images, descriptions and a supplier in Shopify before making them active.
                   </p>
@@ -180,6 +174,13 @@ export default function ShopifyPage() {
                   </div>
                   {input && normalized && <p className="text-xs text-muted-foreground">Will connect to <span className="font-semibold text-foreground">{normalized}</span></p>}
                 </form>
+                <div className="flex flex-col gap-3 rounded-xl border border-dashed p-4 sm:flex-row sm:items-center">
+                  <div className="flex-1 text-sm">
+                    <p className="font-semibold">Don’t have a Shopify store yet?</p>
+                    <p className="text-muted-foreground">Start a trial directly with Shopify, then connect it here.</p>
+                  </div>
+                  <Button asChild variant="outline"><ShopifySignupLink>Create your Shopify store</ShopifySignupLink></Button>
+                </div>
                 {!config.shopify && (
                   <Notice tone="warn">Shopify isn’t configured on the server yet, so a store can’t be connected. The developer steps are on the right.</Notice>
                 )}
@@ -230,7 +231,7 @@ export default function ShopifyPage() {
               <div className="flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm text-muted-foreground">
                 <Lock className="h-4 w-4" /> Apply theme colors & style <Badge variant="secondary" className="ml-auto">Coming next</Badge>
               </div>
-              <p className="pt-2 text-xs leading-relaxed text-muted-foreground">{FEE_DISCLAIMER}</p>
+              <p className="pt-2 text-xs leading-relaxed text-muted-foreground">{PRICING_NOTE}</p>
             </CardContent>
           </Card>
         </div>

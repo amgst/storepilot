@@ -128,7 +128,7 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthShell title="Create your account" subtitle="Start your store setup — the $1 fee is only charged once payments are connected.">
+    <AuthShell title="Create your account" subtitle="Plan your store for free, then launch it on your own Shopify plan.">
       <form onSubmit={onSubmit} className="space-y-5" noValidate>
         <div className="space-y-2">
           <Label htmlFor="name">Full name</Label>
@@ -152,7 +152,7 @@ export function RegisterPage() {
         </div>
         <label className="flex cursor-pointer items-start gap-3 text-sm text-muted-foreground">
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-input accent-[hsl(var(--primary))]" />
-          <span>I understand the $1 fee covers StorePilot AI setup only, and Shopify subscription and third-party charges are separate.</span>
+          <span>I understand StorePilot AI is free, and that my Shopify plan, apps and other third-party costs are bought directly from those providers.</span>
         </label>
         {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
         <Button type="submit" variant="gradient" size="lg" className="w-full" disabled={!valid || loading}>

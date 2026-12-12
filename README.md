@@ -4,7 +4,7 @@ Helps entrepreneurs plan and set up Shopify dropshipping stores.
 
 - **Web app:** React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui
 - **API:** Node + Express 5, TypeScript (run with `tsx`), Postgres
-- **Integrations:** Shopify OAuth and Admin GraphQL, Stripe Checkout ($1 setup fee), Anthropic API (brand names)
+- **Integrations:** Shopify OAuth and Admin GraphQL, Shopify Partner referral link (store signup), Anthropic API (brand names)
 
 ## Quick start (no accounts needed)
 
@@ -15,7 +15,7 @@ npm run dev        # web on http://localhost:5173, API on :8787 (proxied at /api
 ```
 
 With an empty `.env` you get a working app: real accounts, sessions and saved drafts in an embedded Postgres database (PGlite, stored in `./.data`).
-Shopify, payments and AI show **Not connected** until you add their keys.
+Shopify and AI show **Not connected** until you add their keys.
 
 ```bash
 npm test           # 16 API tests (Shopify is mocked; no network needed)
@@ -30,7 +30,7 @@ npm start          # production: one server serves the API and the built app
 |---|---|---|
 | Database | `DATABASE_URL` | Uses your Postgres, e.g. Supabase (session pooler URL). Tables are created on start. |
 | Shopify | `SHOPIFY_API_KEY`, `SHOPIFY_API_SECRET`, `ENCRYPTION_KEY` | Connects stores through OAuth and adds shortlisted products to Shopify as **drafts** with prices |
-| Payments | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Charges the $1 setup fee through Stripe Checkout. A signed webhook marks it paid. |
+| Shopify referral | `SHOPIFY_REFERRAL_URL` | Your Shopify Partner referral link. Every "Create your Shopify store" button uses it (defaults to Shopify's plain free-trial page, which earns nothing). |
 | AI | `ANTHROPIC_API_KEY` | Turns on the "Generate with AI" brand names (otherwise you get template ideas, clearly labelled) |
 
 ### Shopify app setup
@@ -41,27 +41,23 @@ npm start          # production: one server serves the API and the built app
 
 For local testing, Shopify needs a public HTTPS URL. Use a tunnel such as Cloudflare Tunnel or ngrok and set `APP_URL` to it.
 
-### Stripe setup
-Create a webhook endpoint at `<APP_URL>/api/stripe/webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
-Locally, run `stripe listen --forward-to localhost:8787/api/stripe/webhook` and copy its `whsec_…` into `.env`.
+### Pricing model
+StorePilot AI is free for merchants. Merchants buy their Shopify plan directly from Shopify through your Partner referral link (`SHOPIFY_REFERRAL_URL`), and Shopify pays the referral commission to your Partner account. StorePilot never takes payment itself.
 
 ## API
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/api/config` | `{ ai, shopify, payments }`: what the server has configured |
+| GET | `/api/config` | `{ ai, shopify, shopifySignupUrl }`: what the server has configured, and the referral link for new stores |
 | POST | `/api/auth/register` · `/login` · `/logout` | bcrypt passwords and an httpOnly session cookie (30 days) |
 | GET | `/api/auth/me` | Current user or `null` |
 | GET/PUT | `/api/draft` | The user's store draft (checked with zod) |
-| GET | `/api/billing/status` | `{ paid }`. Also double-checks pending sessions with Stripe. |
-| POST | `/api/billing/checkout` | Creates the $1 Checkout session and returns `{ url }` |
 | GET | `/api/shopify/install?shop=` | Starts OAuth (state saved in the DB, valid 10 min, single use) |
 | GET | `/api/shopify/callback` | Verifies HMAC and state, exchanges the code, stores the token encrypted (AES-256-GCM) |
 | GET | `/api/shopify/status` | Connection and which products have been added |
 | POST | `/api/shopify/disconnect` | Revokes the token at Shopify and deletes it |
-| POST | `/api/shopify/publish-products` | Creates draft products and sets prices. Requires the paid fee. Never creates duplicates. |
+| POST | `/api/shopify/publish-products` | Creates draft products and sets prices. Never creates duplicates. |
 | POST | `/api/shopify/webhooks` | Checks the HMAC. Handles uninstall and the privacy webhooks. |
-| POST | `/api/stripe/webhook` | Checks the Stripe signature and marks the fee paid |
 | POST | `/api/ai/brand-names` | Anthropic-backed names. Returns 503 when not configured. |
 
 **Security:** state-changing requests from other sites are rejected (Origin check); cookies are `SameSite=Lax`, `HttpOnly`, and `Secure` in production; login and AI requests are rate-limited; webhook signatures are compared in constant time; secrets live only on the server.
@@ -69,8 +65,8 @@ Locally, run `stripe listen --forward-to localhost:8787/api/stripe/webhook` and 
 ## Honest states
 
 The UI never fakes a result. Each integration reads its status from `/api/config`.
-The progress checklist only marks payment, Shopify and products as done when the server confirms them.
-Example products are planning placeholders, not supplier listings. The $1 fee covers StorePilot AI setup only: Shopify subscription and third-party charges are separate.
+The progress checklist only marks Shopify and products as done when the server confirms them.
+Example products are planning placeholders, not supplier listings. StorePilot AI is free; the Shopify plan, apps, themes and domain are bought directly from Shopify and other providers.
 
 ## Still to build
 

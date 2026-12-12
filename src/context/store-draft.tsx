@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "./auth";
-import { getBillingStatus } from "@/services/checkout";
 import { getShopifyStatus, type ShopifyStatus } from "@/services/shopify";
 
 export type StoreDraft = {
@@ -33,7 +32,7 @@ export const EMPTY_DRAFT: StoreDraft = {
 export const MIN_PRODUCTS = 3;
 
 type SaveState = "idle" | "saving" | "saved" | "error";
-type Status = { paid: boolean; shopify: ShopifyStatus | null };
+type Status = { shopify: ShopifyStatus | null };
 
 type DraftCtx = {
   draft: StoreDraft;
@@ -53,15 +52,12 @@ export function StoreDraftProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState<StoreDraft>(EMPTY_DRAFT);
   const [ready, setReady] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
-  const [status, setStatus] = useState<Status>({ paid: false, shopify: null });
+  const [status, setStatus] = useState<Status>({ shopify: null });
   const dirty = useRef(false);
 
   const refreshStatus = useCallback(async () => {
-    const [b, s] = await Promise.allSettled([getBillingStatus(), getShopifyStatus()]);
-    setStatus({
-      paid: b.status === "fulfilled" ? b.value.paid : false,
-      shopify: s.status === "fulfilled" ? s.value : null,
-    });
+    const shopify = await getShopifyStatus().catch(() => null);
+    setStatus({ shopify });
   }, []);
 
   // Load the draft + status whenever the signed-in user changes.
@@ -69,7 +65,7 @@ export function StoreDraftProvider({ children }: { children: ReactNode }) {
     dirty.current = false;
     setReady(false);
     setDraft(EMPTY_DRAFT);
-    setStatus({ paid: false, shopify: null });
+    setStatus({ shopify: null });
     if (!user) return;
     let cancelled = false;
     api<{ draft: StoreDraft }>("/draft")
@@ -108,13 +104,6 @@ export function StoreDraftProvider({ children }: { children: ReactNode }) {
       { id: "brand", label: "Pick a brand name", done: draft.brandName.trim().length > 1, to: "/app/wizard?step=1" },
       { id: "style", label: "Set brand colors & visual style", done: Boolean(draft.paletteId && draft.styleId), to: "/app/wizard?step=2" },
       { id: "products", label: `Shortlist at least ${MIN_PRODUCTS} products`, done: draft.productIds.length >= MIN_PRODUCTS, to: "/app/wizard?step=3" },
-      {
-        id: "payment",
-        label: "Pay $1 StorePilot setup fee",
-        done: status.paid,
-        blocked: config.payments ? undefined : "Payments not connected",
-        to: "/app/wizard?step=4",
-      },
       {
         id: "shopify",
         label: "Connect your Shopify store",

@@ -6,7 +6,6 @@ import { env, features } from "../env.js";
 import { decrypt, encrypt, randomToken, rateLimit, safeEqual } from "../security.js";
 import { requireUser } from "./auth.js";
 import { getDraft } from "./draft.js";
-import { hasPaid } from "./billing.js";
 import { EXAMPLE_PRODUCTS } from "../../src/data/products.js";
 
 const SHOP_RE = /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/;
@@ -148,9 +147,6 @@ const VARIANT_PRICE = `mutation SetPrice($productId: ID!, $variants: [ProductVar
 shopifyRouter.post("/publish-products", requireUser, rateLimit(5, 60_000), async (req, res) => {
   const userId = req.user!.id;
   if (!features.shopify) return res.status(503).json({ error: "Shopify is not connected yet." });
-  if (env.REQUIRE_PAYMENT_FOR_PUBLISH === "true" && !(await hasPaid(userId))) {
-    return res.status(402).json({ error: "Please complete the $1 StorePilot setup payment first." });
-  }
   const conn = await getConnection(userId);
   if (!conn) return res.status(409).json({ error: "Connect your Shopify store first." });
 

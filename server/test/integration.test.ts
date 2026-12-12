@@ -9,7 +9,6 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 
 const SECRET = "shpss_test_secret";
-const WHSEC = "whsec_test_secret";
 Object.assign(process.env, {
   NODE_ENV: "test",
   PGLITE_DIR: "memory://",
@@ -17,9 +16,7 @@ Object.assign(process.env, {
   ENCRYPTION_KEY: crypto.randomBytes(32).toString("hex"),
   SHOPIFY_API_KEY: "test_client_id",
   SHOPIFY_API_SECRET: SECRET,
-  STRIPE_SECRET_KEY: "sk_test_dummy",
-  STRIPE_WEBHOOK_SECRET: WHSEC,
-  REQUIRE_PAYMENT_FOR_PUBLISH: "true",
+  SHOPIFY_REFERRAL_URL: "https://shopify.pxf.io/test-ref",
   ANTHROPIC_API_KEY: "",
 });
 
@@ -91,7 +88,7 @@ after(() => server.close());
 describe("config", () => {
   it("reports what is configured", async () => {
     const r = await api("/api/config");
-    assert.deepEqual(r.data, { ai: false, shopify: true, payments: true });
+    assert.deepEqual(r.data, { ai: false, shopify: true, shopifySignupUrl: "https://shopify.pxf.io/test-ref" });
   });
 });
 
@@ -144,34 +141,7 @@ describe("shopify oauth", () => {
   });
 });
 
-describe("payments + publishing", () => {
-  it("blocks publishing until the $1 fee is paid", async () => {
-    const r = await api("/api/shopify/publish-products", { body: {} });
-    assert.equal(r.status, 402);
-  });
-
-  it("rejects a Stripe webhook with a bad signature", async () => {
-    const r = await api("/api/stripe/webhook", { body: "{}", headers: { "stripe-signature": "t=1,v1=bad" } });
-    assert.equal(r.status, 400);
-  });
-
-  it("marks the fee paid from a signed Stripe webhook", async () => {
-    const [user] = await db.query<{ id: string }>("select id from users");
-    await db.query("insert into payments (id, user_id, status, amount_cents) values ('cs_test_1', $1, 'pending', 100)", [user.id]);
-    const { default: Stripe } = await import("stripe");
-    const payload = JSON.stringify({
-      id: "evt_1",
-      object: "event",
-      type: "checkout.session.completed",
-      data: { object: { id: "cs_test_1", object: "checkout.session", payment_status: "paid", metadata: { purpose: "storepilot_setup" } } },
-    });
-    const sig = new Stripe("sk_test_dummy").webhooks.generateTestHeaderString({ payload, secret: WHSEC });
-    const r = await api("/api/stripe/webhook", { body: payload, headers: { "stripe-signature": sig } });
-    assert.equal(r.status, 200);
-    const b = await api("/api/billing/status");
-    assert.equal(b.data.paid, true);
-  });
-
+describe("publishing", () => {
   it("creates shortlisted products as Shopify drafts with prices", async () => {
     const r = await api("/api/shopify/publish-products", { body: {} });
     assert.equal(r.status, 200, JSON.stringify(r.data));

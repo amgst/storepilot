@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Logo, FEE_DISCLAIMER } from "@/components/shared";
+import { Logo, PRICING_NOTE, ShopifySignupLink } from "@/components/shared";
 import { useAuth } from "@/context/auth";
 import { cn } from "@/lib/utils";
 
@@ -51,7 +51,7 @@ function Navbar() {
           ) : (
             <>
               <Button asChild variant="ghost"><Link to="/login">Log in</Link></Button>
-              <Button asChild variant="gradient"><Link to="/register">Start for $1 <ArrowRight /></Link></Button>
+              <Button asChild variant="gradient"><Link to="/register">Start free <ArrowRight /></Link></Button>
             </>
           )}
         </div>
@@ -73,7 +73,7 @@ function Navbar() {
               ) : (
                 <>
                   <Button asChild variant="outline"><Link to="/login">Log in</Link></Button>
-                  <Button asChild variant="gradient"><Link to="/register">Start for $1</Link></Button>
+                  <Button asChild variant="gradient"><Link to="/register">Start free</Link></Button>
                 </>
               )}
             </div>
@@ -155,36 +155,26 @@ const STEPS = [
 
 const PLANS = [
   {
-    name: "Starter Setup",
-    price: "$1",
-    cadence: "one-time",
-    badge: "Introductory offer",
+    name: "StorePilot AI",
+    price: "$0",
+    cadence: "free",
+    badge: "No fees",
     highlight: true,
-    description: "Everything you need to plan and set up your first store.",
-    features: ["Full store creation wizard", "Niche & audience planning", "Brand name ideas", "Colors & visual style", "Starter product shortlist", "Shopify connection setup"],
-    cta: "Start for $1",
+    description: "Everything you need to plan and set up your store.",
+    features: ["Full store creation wizard", "Niche & audience planning", "Brand name ideas", "Colors & visual style", "Starter product shortlist", "Shopify connection & product drafts"],
   },
   {
-    name: "Growth",
-    price: "$29",
-    cadence: "/month",
-    description: "For founders iterating on products and branding.",
-    features: ["Everything in Starter", "Unlimited store drafts", "AI brand & copy generation*", "Product research refreshes", "Priority email support"],
-    cta: "Choose Growth",
-  },
-  {
-    name: "Agency",
-    price: "$99",
-    cadence: "/month",
-    description: "For freelancers building stores for clients.",
-    features: ["Everything in Growth", "Up to 15 client workspaces", "White-label handoff exports", "Team seats (3 included)", "Dedicated onboarding"],
-    cta: "Choose Agency",
+    name: "Your Shopify plan",
+    price: "From Shopify",
+    cadence: "",
+    description: "Your store runs on your own Shopify account, bought directly from Shopify.",
+    features: ["Start with Shopify’s free trial", "Pick any Shopify plan", "Billed by Shopify, not by us", "Cancel or change plans in Shopify", "You own the store and its data"],
   },
 ];
 
 const FAQS = [
-  { q: "What exactly does the $1 cover?", a: FEE_DISCLAIMER },
-  { q: "Do I need a Shopify account?", a: "Yes. StorePilot AI helps you plan and configure your store, but the store itself runs on your own Shopify account. Shopify’s plans and pricing are set by Shopify and billed by them directly." },
+  { q: "Is StorePilot AI really free?", a: PRICING_NOTE },
+  { q: "Do I need a Shopify account?", a: "Yes. StorePilot AI helps you plan and configure your store, but the store itself runs on your own Shopify account. If you don’t have one, start a trial directly with Shopify from inside the app. Shopify’s plans and pricing are set by Shopify and billed by them directly." },
   { q: "Is the AI generation live?", a: "AI features only run once an AI provider is connected to your StorePilot workspace. Until then, the app clearly labels any suggestions as template-based so you always know where they came from." },
   { q: "Are the products real supplier listings?", a: "The starter catalog shows example products with estimated costs to help you plan. Real supplier listings, costs and stock levels appear only after a supplier integration is connected." },
   { q: "Can I cancel or edit my store later?", a: "Your store draft is saved as you go, and you can return to any step of the wizard to change your niche, brand, style or products before publishing." },
@@ -202,8 +192,8 @@ export default function Landing() {
         <div className="container grid items-center gap-14 pb-20 pt-12 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-20">
           <div>
             <button onClick={() => scrollTo("offer")} className="group mb-6 inline-flex animate-fade-up items-center gap-2 rounded-full border border-brand-200 bg-white/80 py-1 pl-1 pr-3 text-xs font-semibold text-brand-700 shadow-sm backdrop-blur">
-              <span className="rounded-full bg-brand-600 px-2 py-0.5 text-white">New</span>
-              Introductory offer: $1 store setup
+              <span className="rounded-full bg-brand-600 px-2 py-0.5 text-white">Free</span>
+              StorePilot AI costs nothing to use
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
             </button>
             <h1 className="animate-fade-up delay-1 text-[2.6rem] font-extrabold leading-[1.05] sm:text-6xl lg:text-[4.1rem]">
@@ -213,7 +203,7 @@ export default function Landing() {
               StorePilot AI walks you from idea to a launch-ready dropshipping store — niche, brand name, colors, products and Shopify setup — in one guided workflow.
             </p>
             <div className="mt-8 flex animate-fade-up delay-3 flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" variant="gradient"><Link to="/register">Start my store for $1 <ArrowRight /></Link></Button>
+              <Button asChild size="lg" variant="gradient"><Link to="/register">Start my store free <ArrowRight /></Link></Button>
               <Button size="lg" variant="outline" onClick={() => scrollTo("how")}>See how it works</Button>
             </div>
             <div className="mt-8 flex animate-fade-up delay-4 flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
@@ -222,7 +212,7 @@ export default function Landing() {
               ))}
             </div>
             <p className="mt-6 max-w-lg text-xs leading-relaxed text-muted-foreground/90">
-              $1 covers StorePilot AI setup only. Shopify subscription and third-party charges are separate.
+              StorePilot AI is free. Your Shopify plan is bought directly from Shopify.
             </p>
           </div>
           <HeroMockup />
@@ -295,25 +285,26 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* $1 offer */}
+      {/* Free + Shopify */}
       <section id="offer" className="scroll-mt-20 py-24">
         <div className="container">
           <div className="relative overflow-hidden rounded-3xl border bg-[radial-gradient(circle_at_0%_0%,#dbe6ff,transparent_50%),radial-gradient(circle_at_100%_100%,#d6f5ec,transparent_50%)] p-8 sm:p-12">
             <div className="grid items-center gap-10 lg:grid-cols-[1.3fr_1fr]">
               <div>
-                <Badge variant="soft" className="mb-4"><Sparkles /> Limited introductory offer</Badge>
-                <h2 className="text-3xl font-extrabold sm:text-4xl">Your StorePilot setup for just <span className="text-gradient">$1</span></h2>
-                <p className="mt-4 max-w-xl text-muted-foreground">Unlock the full store creation wizard — niche, brand, style, products and Shopify connection setup — for a single one-time dollar.</p>
+                <Badge variant="soft" className="mb-4"><Sparkles /> Free to use</Badge>
+                <h2 className="text-3xl font-extrabold sm:text-4xl">StorePilot is <span className="text-gradient">free</span>. Your store runs on Shopify.</h2>
+                <p className="mt-4 max-w-xl text-muted-foreground">Plan your niche, brand, style and products with StorePilot at no cost, then launch on your own Shopify plan. Don’t have one yet? Start a trial directly with Shopify.</p>
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                  <Button asChild size="lg" variant="gradient"><Link to="/register">Claim the $1 setup <ArrowRight /></Link></Button>
+                  <Button asChild size="lg" variant="gradient"><Link to="/register">Start planning free <ArrowRight /></Link></Button>
+                  <Button asChild size="lg" variant="outline"><ShopifySignupLink>Start a Shopify trial</ShopifySignupLink></Button>
                 </div>
               </div>
               <Card className="bg-white/80 backdrop-blur">
                 <CardContent className="space-y-3 p-6 text-sm">
-                  <div className="flex items-center gap-2 font-bold"><ShieldCheck className="h-5 w-5 text-mint-500" /> What’s separate</div>
-                  <p className="text-muted-foreground">The $1 fee is for StorePilot AI setup only. These are billed by their providers:</p>
+                  <div className="flex items-center gap-2 font-bold"><ShieldCheck className="h-5 w-5 text-mint-500" /> Billed by their providers, never by us</div>
+                  <p className="text-muted-foreground">StorePilot never charges you. These are paid directly to their providers:</p>
                   <ul className="space-y-1.5">
-                    {["Shopify subscription plan", "Shopify apps and paid themes", "Custom domain", "Payment processing fees", "Product & shipping costs from suppliers"].map((x) => (
+                    {["Shopify subscription plan (from Shopify)", "Shopify apps and paid themes", "Custom domain", "Payment processing fees", "Product & shipping costs from suppliers"].map((x) => (
                       <li key={x} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400" />{x}</li>
                     ))}
                   </ul>
@@ -330,9 +321,9 @@ export default function Landing() {
           <div className="mx-auto max-w-2xl text-center">
             <Badge variant="soft" className="mb-4">Pricing</Badge>
             <h2 className="text-3xl font-extrabold sm:text-5xl">Simple, transparent pricing</h2>
-            <p className="mt-4 text-lg text-muted-foreground">Start with the $1 setup. Upgrade only if you need more.</p>
+            <p className="mt-4 text-lg text-muted-foreground">StorePilot is free. You only pay Shopify for your own store.</p>
           </div>
-          <div className="mt-14 grid gap-6 lg:grid-cols-3">
+          <div className="mx-auto mt-14 grid max-w-4xl gap-6 md:grid-cols-2">
             {PLANS.map((p) => (
               <Card key={p.name} className={cn("card-hover relative flex flex-col", p.highlight && "border-brand-300 shadow-xl shadow-brand-500/10 ring-1 ring-brand-200")}>
                 {p.badge && <div className="absolute -top-3 left-1/2 -translate-x-1/2"><Badge variant="default" className="shadow-md">{p.badge}</Badge></div>}
@@ -349,14 +340,14 @@ export default function Landing() {
                     ))}
                   </ul>
                   <Button asChild className="mt-8 w-full" size="lg" variant={p.highlight ? "gradient" : "outline"}>
-                    <Link to="/register">{p.cta}</Link>
+                    {p.highlight ? <Link to="/register">Start free</Link> : <ShopifySignupLink>Start a Shopify trial</ShopifySignupLink>}
                   </Button>
                 </CardContent>
               </Card>
             ))}
           </div>
           <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-relaxed text-muted-foreground">
-            Prices in USD. {FEE_DISCLAIMER} *AI features require a connected AI provider.
+            {PRICING_NOTE} AI features require a connected AI provider.
           </p>
         </div>
       </section>
@@ -390,7 +381,7 @@ export default function Landing() {
               <h2 className="mx-auto max-w-2xl text-3xl font-extrabold sm:text-5xl">Your store plan is 10 minutes away</h2>
               <p className="mx-auto mt-4 max-w-xl text-white/75">Create your account, run the wizard and connect Shopify when you’re ready.</p>
               <Button asChild size="lg" className="mt-8 bg-white text-brand-800 shadow-xl hover:bg-white/90">
-                <Link to="/register">Get started for $1 <ArrowRight /></Link>
+                <Link to="/register">Get started free <ArrowRight /></Link>
               </Button>
             </div>
           </div>

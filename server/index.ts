@@ -7,7 +7,6 @@ import "./db.js";
 import { sameOrigin } from "./security.js";
 import { authRouter, loadUser } from "./routes/auth.js";
 import { draftRouter } from "./routes/draft.js";
-import { billingRouter, stripeWebhook } from "./routes/billing.js";
 import { shopifyRouter, shopifyWebhooks } from "./routes/shopify.js";
 import { aiRouter } from "./routes/ai.js";
 
@@ -20,8 +19,7 @@ app.use((_req, res, next) => {
   next();
 });
 
-// Webhooks need raw bodies for signature checks, so they come before the JSON parser.
-app.use("/api/stripe/webhook", stripeWebhook);
+// Shopify webhooks need raw bodies for signature checks, so they come before the JSON parser.
 app.use("/api/shopify/webhooks", shopifyWebhooks);
 
 app.use(express.json({ limit: "100kb" }));
@@ -30,11 +28,10 @@ app.use("/api", sameOrigin, loadUser);
 
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 /** What's actually wired up — the UI shows "Not connected" for anything false. */
-app.get("/api/config", (_req, res) => res.json({ ai: features.ai, shopify: features.shopify, payments: features.payments }));
+app.get("/api/config", (_req, res) => res.json({ ai: features.ai, shopify: features.shopify, shopifySignupUrl: env.SHOPIFY_REFERRAL_URL }));
 
 app.use("/api/auth", authRouter);
 app.use("/api/draft", draftRouter);
-app.use("/api/billing", billingRouter);
 app.use("/api/shopify", shopifyRouter);
 app.use("/api/ai", aiRouter);
 app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));
@@ -55,6 +52,6 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 if (process.env.NODE_ENV !== "test" && !process.env.VERCEL) {
   app.listen(env.PORT, () => {
     console.log(`StorePilot API on http://localhost:${env.PORT}`);
-    console.log(`Integrations → AI: ${features.ai}, Shopify: ${features.shopify}, Payments: ${features.payments}`);
+    console.log(`Integrations → AI: ${features.ai}, Shopify: ${features.shopify}`);
   });
 }

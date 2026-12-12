@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, CheckCircle2, Circle, Lock, Sparkles, Store, CreditCard } from "lucide-react";
+import { ArrowRight, CheckCircle2, Circle, Lock, Sparkles, Store } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { IntegrationPill, Notice, FEE_DISCLAIMER } from "@/components/shared";
+import { IntegrationPill, Notice, ShopifySignupLink } from "@/components/shared";
 import { StorefrontPreview } from "@/components/StorefrontPreview";
 import { useAuth, useConfig } from "@/context/auth";
 import { useStoreDraft } from "@/context/store-draft";
@@ -93,7 +93,6 @@ export default function Overview() {
             <div className="flex flex-col items-start gap-2">
               <IntegrationPill k="ai" />
               <IntegrationPill k="shopify" />
-              <IntegrationPill k="payments" />
             </div>
           </CardContent>
         </Card>
@@ -103,19 +102,15 @@ export default function Overview() {
             <p className="mt-3 text-lg font-bold">Connect Shopify</p>
             <p className="mt-1 flex-1 text-sm text-white/75">Link your Shopify store to publish your theme and products.</p>
             <Button asChild variant="secondary" className="mt-4 w-fit"><Link to="/app/shopify">Open connection <ArrowRight /></Link></Button>
+            <p className="mt-3 text-xs text-white/75">
+              No store yet? <ShopifySignupLink className="font-semibold text-white hover:underline">Create one on Shopify</ShopifySignupLink>
+            </p>
           </CardContent>
         </Card>
       </div>
 
-      {(!config.ai || !config.payments) && (
-        <div className="grid gap-4 md:grid-cols-2">
-          {!config.ai && (
-            <Notice tone="warn"><span className="inline-flex items-center gap-1 font-semibold"><Sparkles className="h-3.5 w-3.5" /> AI isn’t connected.</span> Brand-name suggestions use offline templates and are labelled as such. Add ANTHROPIC_API_KEY on the server to enable it.</Notice>
-          )}
-          {!config.payments && (
-            <Notice tone="warn"><span className="inline-flex items-center gap-1 font-semibold"><CreditCard className="h-3.5 w-3.5" /> Payments aren’t connected.</span> No charge can be made yet. {FEE_DISCLAIMER}</Notice>
-          )}
-        </div>
+      {!config.ai && (
+        <Notice tone="warn"><span className="inline-flex items-center gap-1 font-semibold"><Sparkles className="h-3.5 w-3.5" /> AI isn’t connected.</span> Brand-name suggestions use offline templates and are labelled as such. Add ANTHROPIC_API_KEY on the server to enable it.</Notice>
       )}
     </div>
   );

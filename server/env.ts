@@ -20,9 +20,8 @@ const schema = z.object({
   SHOPIFY_SCOPES: z.preprocess(blank, z.string().default("write_products")),
   SHOPIFY_API_VERSION: z.preprocess(blank, z.string().default("2026-10")),
 
-  STRIPE_SECRET_KEY: opt,
-  STRIPE_WEBHOOK_SECRET: opt,
-  REQUIRE_PAYMENT_FOR_PUBLISH: z.preprocess(blank, z.enum(["true", "false"]).default("true")),
+  /** Your Shopify Partner referral (affiliate) link. "Create your Shopify store" buttons point here so signups earn you commission. */
+  SHOPIFY_REFERRAL_URL: z.preprocess(blank, z.string().url().default("https://www.shopify.com/free-trial")),
 
   ANTHROPIC_API_KEY: opt,
   ANTHROPIC_MODEL: z.preprocess(blank, z.string().default("claude-sonnet-5-5")),
@@ -37,7 +36,6 @@ export const env = parsed.data;
 
 export const features = {
   shopify: Boolean(env.SHOPIFY_API_KEY && env.SHOPIFY_API_SECRET && env.ENCRYPTION_KEY),
-  payments: Boolean(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET),
   ai: Boolean(env.ANTHROPIC_API_KEY),
 };
 

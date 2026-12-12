@@ -22,14 +22,6 @@ const MIGRATIONS = [
      data jsonb not null,
      updated_at timestamptz not null default now()
    )`,
-  `create table if not exists payments (
-     id text primary key,
-     user_id text not null references users(id) on delete cascade,
-     status text not null,
-     amount_cents integer not null,
-     created_at timestamptz not null default now(),
-     paid_at timestamptz
-   )`,
   `create table if not exists shopify_states (
      state text primary key,
      user_id text not null references users(id) on delete cascade,

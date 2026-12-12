@@ -5,3 +5,5 @@ dist-single
 .env
 *.log
 .vercel
+
+.vercel
