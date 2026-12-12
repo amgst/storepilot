@@ -8,7 +8,10 @@ const schema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   PORT: z.coerce.number().default(8787),
   /** Public URL of the app (where the browser loads it). Used for redirects and CSRF origin checks. */
-  APP_URL: z.preprocess(blank, z.string().url().default("http://localhost:5173")),
+  APP_URL: z.preprocess(
+    blank,
+    z.string().url().default("http://localhost:5173").transform((u) => u.trim().replace(/\/+$/, "")),
+  ),
   /** Postgres connection string (e.g. Supabase). Empty → embedded PGlite database in PGLITE_DIR. */
   DATABASE_URL: opt,
   PGLITE_DIR: z.preprocess(blank, z.string().default("./.data/pglite")),
