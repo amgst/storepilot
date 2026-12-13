@@ -18,6 +18,7 @@ Object.assign(process.env, {
   SHOPIFY_API_SECRET: SECRET,
   SHOPIFY_REFERRAL_URL: "https://shopify.pxf.io/test-ref",
   ANTHROPIC_API_KEY: "",
+  ADMIN_EMAILS: "boss@example.com",
 });
 
 // --- Mock Shopify (only *.myshopify.com calls are intercepted) ---
@@ -178,6 +179,50 @@ describe("shopify webhooks", () => {
     assert.equal(r.status, 200);
     const s = await api("/api/shopify/status");
     assert.equal(s.data.connected, false);
+  });
+});
+
+describe("store requests (build my store for me)", () => {
+  let userCookie = "";
+  let id = "";
+
+  it("lets a user request a store, once", async () => {
+    const r = await api("/api/store-request", { body: { contact: "+1 555 0100", note: "Sell in the US" } });
+    assert.equal(r.status, 201, JSON.stringify(r.data));
+    assert.equal(r.data.request.status, "new");
+    assert.equal(r.data.request.draft.brandName, "Pawly");
+    id = r.data.request.id;
+    const again = await api("/api/store-request", { body: {} });
+    assert.equal(again.status, 409);
+  });
+
+  it("keeps non-admins out of the admin list", async () => {
+    assert.equal((await api("/api/auth/me")).data.user.isAdmin, false);
+    assert.equal((await api("/api/admin/store-requests")).status, 403);
+  });
+
+  it("lets an admin see and update requests", async () => {
+    userCookie = cookie;
+    cookie = "";
+    const reg = await api("/api/auth/register", { body: { name: "Boss", email: "boss@example.com", password: "Password1" } });
+    assert.equal(reg.data.user.isAdmin, true);
+    const list = await api("/api/admin/store-requests");
+    assert.equal(list.status, 200);
+    assert.equal(list.data.requests.length, 1);
+    assert.equal(list.data.requests[0].user.email, "t@example.com");
+    const bad = await api(`/api/admin/store-requests/${id}`, { method: "PATCH", body: { shop: "not a shop!" } });
+    assert.equal(bad.status, 400);
+    const ok = await api(`/api/admin/store-requests/${id}`, { method: "PATCH", body: { status: "building", shop: "pawly-built", message: "On it" } });
+    assert.equal(ok.status, 200, JSON.stringify(ok.data));
+    assert.equal(ok.data.request.shop, "pawly-built.myshopify.com");
+  });
+
+  it("shows the user the progress and blocks cancelling once building", async () => {
+    cookie = userCookie;
+    const r = await api("/api/store-request");
+    assert.equal(r.data.request.status, "building");
+    assert.equal(r.data.request.message, "On it");
+    assert.equal((await api("/api/store-request/cancel", { body: {} })).status, 409);
   });
 });
 

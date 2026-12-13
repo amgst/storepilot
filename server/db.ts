@@ -43,6 +43,20 @@ const MIGRATIONS = [
      created_at timestamptz not null default now(),
      primary key (user_id, shop, product_key)
    )`,
+  `create table if not exists store_requests (
+     id text primary key,
+     user_id text not null references users(id) on delete cascade,
+     status text not null default 'new',
+     contact text not null default '',
+     note text not null default '',
+     draft jsonb not null,
+     shop text,
+     message text not null default '',
+     created_at timestamptz not null default now(),
+     updated_at timestamptz not null default now()
+   )`,
+  // At most one open request per user.
+  `create unique index if not exists store_requests_one_open on store_requests(user_id) where status in ('new', 'building', 'transfer_sent')`,
   `create index if not exists sessions_user_idx on sessions(user_id)`,
   `create index if not exists shopify_connections_shop_idx on shopify_connections(shop)`,
 ];

@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { api } from "@/lib/api";
 import type { IntegrationConfig } from "@/services/integrations";
 
-export type User = { id: string; name: string; email: string; createdAt: string };
+export type User = { id: string; name: string; email: string; createdAt: string; isAdmin: boolean };
 
 type AuthCtx = {
   user: User | null;

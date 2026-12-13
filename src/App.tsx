@@ -8,6 +8,7 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import Overview from "@/pages/dashboard/Overview";
 import Wizard from "@/pages/dashboard/Wizard";
 import ShopifyPage from "@/pages/dashboard/Shopify";
+import AdminPage from "@/pages/dashboard/Admin";
 
 function RequireAuth({ children }: { children: JSX.Element }) {
   const { user, loading } = useAuth();
@@ -52,6 +53,7 @@ export default function App() {
               <Route index element={<Overview />} />
               <Route path="wizard" element={<Wizard />} />
               <Route path="shopify" element={<ShopifyPage />} />
+              <Route path="admin" element={<AdminPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

@@ -9,6 +9,7 @@ import { authRouter, loadUser } from "./routes/auth.js";
 import { draftRouter } from "./routes/draft.js";
 import { shopifyRouter, shopifyWebhooks } from "./routes/shopify.js";
 import { aiRouter } from "./routes/ai.js";
+import { adminRouter, storeRequestRouter } from "./routes/store-requests.js";
 
 export const app = express();
 app.set("trust proxy", 1);
@@ -34,6 +35,8 @@ app.use("/api/auth", authRouter);
 app.use("/api/draft", draftRouter);
 app.use("/api/shopify", shopifyRouter);
 app.use("/api/ai", aiRouter);
+app.use("/api/store-request", storeRequestRouter);
+app.use("/api/admin", adminRouter);
 app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));
 
 // In production, serve the built web app from the same origin (cookies stay first-party).

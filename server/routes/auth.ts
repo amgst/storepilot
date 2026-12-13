@@ -3,7 +3,7 @@ import { Router, type NextFunction, type Request, type Response } from "express"
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { db } from "../db.js";
-import { isProd } from "../env.js";
+import { adminEmails, isProd } from "../env.js";
 import { randomToken, rateLimit, sha256 } from "../security.js";
 
 export type AuthedUser = { id: string; email: string; name: string; created_at: string };
@@ -43,7 +43,15 @@ export function requireUser(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
-const publicUser = (u: AuthedUser) => ({ id: u.id, email: u.email, name: u.name, createdAt: u.created_at });
+export const isAdmin = (u: AuthedUser) => adminEmails.has(u.email.toLowerCase());
+
+export function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  if (!req.user) return res.status(401).json({ error: "Please log in." });
+  if (!isAdmin(req.user)) return res.status(403).json({ error: "Admins only." });
+  next();
+}
+
+const publicUser = (u: AuthedUser) => ({ id: u.id, email: u.email, name: u.name, createdAt: u.created_at, isAdmin: isAdmin(u) });
 
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Enter your name.").max(80),

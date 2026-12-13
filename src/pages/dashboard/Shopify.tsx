@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { IntegrationPill, Notice, PRICING_NOTE, ShopifySignupLink } from "@/components/shared";
+import { BuildForMe } from "@/components/BuildForMe";
 import { useConfig } from "@/context/auth";
 import { useStoreDraft } from "@/context/store-draft";
 import { EXAMPLE_PRODUCTS } from "@/data/catalog";
@@ -174,9 +175,10 @@ export default function ShopifyPage() {
                   </div>
                   {input && normalized && <p className="text-xs text-muted-foreground">Will connect to <span className="font-semibold text-foreground">{normalized}</span></p>}
                 </form>
+                <BuildForMe />
                 <div className="flex flex-col gap-3 rounded-xl border border-dashed p-4 sm:flex-row sm:items-center">
                   <div className="flex-1 text-sm">
-                    <p className="font-semibold">Don’t have a Shopify store yet?</p>
+                    <p className="font-semibold">Prefer to do it yourself?</p>
                     <p className="text-muted-foreground">Start a trial directly with Shopify, then connect it here.</p>
                   </div>
                   <Button asChild variant="outline"><ShopifySignupLink>Create your Shopify store</ShopifySignupLink></Button>

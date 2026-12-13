@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { LayoutDashboard, LogOut, Menu, Store, Wand2, X } from "lucide-react";
+import { Inbox, LayoutDashboard, LogOut, Menu, Store, Wand2, X } from "lucide-react";
 import { Logo } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -13,6 +13,7 @@ const NAV = [
   { to: "/app/wizard", label: "Store wizard", icon: Wand2, end: false },
   { to: "/app/shopify", label: "Shopify connection", icon: Store, end: false },
 ];
+const ADMIN_NAV = { to: "/app/admin", label: "Store requests", icon: Inbox, end: false };
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { user, logout } = useAuth();
@@ -24,7 +25,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     <div className="flex h-full flex-col">
       <div className="px-5 py-5"><Logo /></div>
       <nav className="flex-1 space-y-1 px-3" aria-label="Dashboard">
-        {NAV.map((n) => (
+        {(user?.isAdmin ? [...NAV, ADMIN_NAV] : NAV).map((n) => (
           <NavLink
             key={n.to}
             to={n.to}
